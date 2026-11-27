@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVAN — Concept Preview</title>
+
+  <!-- Fonts: Cormorant Garamond (Display Serif) & Manrope (Editorial UI) with Cyrillic + Latin -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Editorial Theme Tokens & Hairline System -->
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #0E0E0D;
+      --bg-surface: #141412;
+      --bg-header: rgba(14, 14, 13, 0.92);
+      --text: #F2EFE9;
+      --text-muted: #8E8A82;
+      --border: rgba(242, 239, 233, 0.13);
+      --border-strong: rgba(242, 239, 233, 0.28);
+      --gold: #C4A462;
+      --red: #A61C22;
+      --red-hover: #C22229;
+      --grid-line: rgba(242, 239, 233, 0.045);
+      --backdrop: rgba(8, 8, 7, 0.84);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F1EA;
+      --bg-surface: #ECE8DF;
+      --bg-header: rgba(244, 241, 234, 0.92);
+      --text: #141413;
+      --text-muted: #6C6860;
+      --border: rgba(20, 20, 19, 0.14);
+      --border-strong: rgba(20, 20, 19, 0.34);
+      --gold: #9A7B3C;
+      --red: #A61C22;
+      --red-hover: #C22229;
+      --grid-line: rgba(20, 20, 19, 0.055);
+      --backdrop: rgba(20, 20, 19, 0.56);
+      color-scheme: light;
+    }
+
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Editorial Utility Classes */
+    .bg-base { background-color: var(--bg); }
+    .bg-surface { background-color: var(--bg-surface); }
+    .text-main { color: var(--text); }
+    .text-muted { color: var(--text-muted); }
+    .text-brass { color: var(--gold); }
+    .hairline { border-color: var(--border); }
+    .hairline-strong { border-color: var(--border-strong); }
+
+    .site-header {
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Sharp Primary Red Button */
+    .btn-primary {
+      background-color: var(--red);
+      color: #F2EFE9;
+      border: 1px solid var(--red);
+      border-radius: 2px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: var(--red-hover);
+      border-color: var(--red-hover);
+    }
+
+    /* Sharp Hairline Outline Button */
+    .btn-outline {
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Studio Architectural Photo Placeholder (Zero External Images / Zero Cartoon SVGs) */
+    .photo-slot {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 14px,
+        var(--grid-line) 14px,
+        var(--grid-line) 15px
+      );
+      transition: border-color 0.25s ease;
+    }
+    .group:hover .photo-slot,
+    .photo-slot:hover {
+      border-color: var(--gold);
+    }
+
+    /* Minimal Corner Crosshair Marks inside Photo Placeholders */
+    .photo-slot::before,
+    .photo-slot::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: var(--gold);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .photo-slot::before { top: 8px; left: 8px; border-top: 1px solid; border-left: 1px solid; }
+    .photo-slot::after { bottom: 8px; right: 8px; border-bottom: 1px solid; border-right: 1px solid; }
+
+    /* Form Controls */
+    .field {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.875rem;
+      transition: border-color 0.2s ease;
+    }
+    .field:focus { outline: none; border-color: var(--gold); }
+    .field::placeholder { color: var(--text-muted); }
+
+    /* Banquet Row Hover */
+    .hall-row {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.2s ease;
+    }
+    .hall-row:hover { background-color: var(--bg-surface); }
+
+    /* Expandable Details Drawer */
+    .details-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .details-panel.is-open { grid-template-rows: 1fr; }
+    .details-inner { overflow: hidden; }
+
+    /* Modals */
+    .modal-overlay {
+      background-color: var(--backdrop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+    /* Subtle Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="selection:bg-[#A61C22] selection:text-[#F2EFE9]">
+
+  <!-- ==================== STICKY EDITORIAL HEADER ==================== -->
+  <header class="site-header sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="h-16 sm:h-20 flex items-center justify-between gap-4">
+        <!-- Wordmark + Subtle Beta Marker -->
+        <div class="flex items-baseline gap-3">
+          <a href="#top" class="font-serif text-2xl sm:text-3xl tracking-[0.22em] font-medium text-main">DIVAN</a>
+          <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] uppercase text-brass border hairline px-1.5 py-0.5 rounded-[2px]">
+            BETA / CONCEPT
+          </span>
+        </div>
+
+        <!-- Desktop Navigation (4 Short Links) -->
+        <nav class="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.18em] text-muted" aria-label="Navigation">
+          <a href="#menu" class="hover:text-main transition-colors" data-i18n="nav.menu">Меню</a>
+          <a href="#about" class="hover:text-main transition-colors" data-i18n="nav.about">О ресторане</a>
+          <a href="#banquets" class="hover:text-main transition-colors" data-i18n="nav.banquets">Банкеты</a>
+          <a href="#contacts" class="hover:text-main transition-colors" data-i18n="nav.contacts">Контакты</a>
+        </nav>
+
+        <!-- Minimal Controls: Language (RU / UZ), Theme (Dark / Light), Mobile Menu -->
+        <div class="flex items-center gap-3 sm:gap-5 text-xs uppercase tracking-[0.16em]">
+          <div class="flex items-center gap-1.5 font-mono" role="group" aria-label="Language">
+            <button type="button" data-lang="ru" class="px-1 py-1 transition-colors">RU</button>
+            <span class="text-muted opacity-40">/</span>
+            <button type="button" data-lang="uz" class="px-1 py-1 transition-colors">UZ</button>
+          </div>
+
+          <span class="h-3.5 w-px bg-[var(--border)]" aria-hidden="true"></span>
+
+          <button
+            type="button"
+            id="themeToggle"
+            class="font-mono text-muted hover:text-main transition-colors py-1"
+            aria-label="Toggle theme"
+          >LIGHT</button>
+
+          <!-- Mobile Burger -->
+          <button
+            type="button"
+            id="burgerBtn"
+            class="md:hidden p-2 -mr-2 text-main"
+            aria-label="Menu"
+            aria-expanded="false"
+          >
+            <svg id="burgerOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="21" y2="16"/>
+            </svg>
+            <svg id="burgerClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="md:hidden hidden border-t hairline bg-base">
+      <div class="px-4 py-5 flex flex-col gap-3 text-xs uppercase tracking-[0.18em]">
+        <a href="#menu" class="mob-link py-2 border-b hairline text-main" data-i18n="nav.menu">Меню</a>
+        <a href="#about" class="mob-link py-2 border-b hairline text-main" data-i18n="nav.about">О ресторане</a>
+        <a href="#banquets" class="mob-link py-2 border-b hairline text-main" data-i18n="nav.banquets">Банкеты</a>
+        <a href="#contacts" class="mob-link py-2 border-b hairline text-main" data-i18n="nav.contacts">Контакты</a>
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" data-open="reserveModal" class="mob-link btn-primary px-5 py-3 text-xs uppercase tracking-[0.16em]" data-i18n="hero.cta">Забронировать стол</button>
+          <span class="font-mono text-[10px] text-brass">BETA</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== 1. ASYMMETRIC EDITORIAL HERO ==================== -->
+    <section class="border-b hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+          <!-- Left Editorial Column -->
+          <div class="lg:col-span-7 flex flex-col justify-between">
+            <div class="reveal">
+              <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-brass mb-6" data-i18n="hero.kicker">
+                00 · Ресторан
+              </div>
+              <h1 class="font-serif text-7xl sm:text-8xl lg:text-[7.5rem] font-normal tracking-[0.12em] leading-[0.9] text-main mb-7">
+                DIVAN
+              </h1>
+              <p class="font-serif italic text-2xl sm:text-3xl text-muted max-w-md leading-snug mb-10" data-i18n="hero.slogan">
+                Восточная и авторская кухня.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 mb-12 lg:mb-16">
+                <button
+                  type="button"
+                  data-open="reserveModal"
+                  class="btn-primary px-8 py-4 text-xs font-medium uppercase tracking-[0.18em]"
+                  data-i18n="hero.cta"
+                >Забронировать стол</button>
+                <a
+                  href="#menu"
+                  class="btn-outline px-7 py-4 text-xs font-medium uppercase tracking-[0.18em]"
+                  data-i18n="hero.menuLink"
+                >Разделы меню</a>
+              </div>
+            </div>
+
+            <!-- Minimal Hours / Location Strip -->
+            <div class="reveal pt-6 border-t hairline flex flex-wrap items-center justify-between gap-4 text-xs uppercase tracking-[0.16em] text-muted">
+              <span data-i18n="hero.hours">Ежедневно · 12:00 — 00:00</span>
+              <span class="font-mono text-[11px]" data-i18n="hero.city">Адрес уточняется</span>
+            </div>
+          </div>
+
+          <!-- Right Vertical Interior Photo Placeholder -->
+          <div class="lg:col-span-5 reveal">
+            <div class="photo-slot aspect-[4/5] w-full flex flex-col items-center justify-center p-6 text-center">
+              <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-brass mb-2" data-i18n="hero.photoTag">[ ФОТО ИНТЕРЬЕРА ]</span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted" data-i18n="hero.photoHint">Главный кадр · Вертикаль 4:5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MENU SECTION (8 CATEGORIES) ==================== -->
+    <section id="menu" class="border-b hairline py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <!-- Section Header -->
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b hairline">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-brass">01</span>
+            <h2 class="font-serif text-4xl sm:text-5xl font-normal text-main mt-1" data-i18n="menu.title">Меню</h2>
+          </div>
+          <p class="text-xs uppercase tracking-[0.16em] text-muted max-w-xs sm:text-right" data-i18n="menu.note">
+            8 разделов · Нажмите для превью позиций
+          </p>
+        </div>
+
+        <!-- 8-Category Grid (2 cols mobile/tablet, 4 cols desktop) -->
+        <div id="menuGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ABOUT SECTION ==================== -->
+    <section id="about" class="border-b hairline py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <!-- Left: Editorial Copy & 3 Key Facts -->
+          <div class="lg:col-span-6 reveal">
+            <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-brass">02</span>
+            <h2 class="font-serif text-4xl sm:text-5xl font-normal text-main mt-1 mb-6" data-i18n="about.title">О ресторане</h2>
+
+            <p class="text-base sm:text-lg text-muted leading-relaxed mb-10 max-w-xl" data-i18n="about.text">
+              Двухэтажный ресторан с открытой летней террасой и тихим внутренним садом. Пространство рассчитано как на спокойные ужины, так и на частные приёмы.
+            </p>
+
+            <!-- 3 Crisp Facts in a Row with Hairlines -->
+            <div class="grid grid-cols-3 border-y hairline py-6 mb-8">
+              <div class="pr-3">
+                <div class="font-serif text-2xl sm:text-3xl text-main">02</div>
+                <div class="text-[11px] sm:text-xs uppercase tracking-[0.12em] text-muted mt-1" data-i18n="about.f1">Этажа</div>
+              </div>
+              <div class="px-3 border-x hairline">
+                <div class="font-serif text-2xl sm:text-3xl text-main">I</div>
+                <div class="text-[11px] sm:text-xs uppercase tracking-[0.12em] text-muted mt-1" data-i18n="about.f2">Летняя терраса</div>
+              </div>
+              <div class="pl-3">
+                <div class="font-serif text-2xl sm:text-3xl text-main">II</div>
+                <div class="text-[11px] sm:text-xs uppercase tracking-[0.12em] text-muted mt-1" data-i18n="about.f3">Внутренний сад</div>
+              </div>
+            </div>
+
+            <!-- Restrained Toggle Button -->
+            <button
+              type="button"
+              id="aboutToggleBtn"
+              aria-expanded="false"
+              aria-controls="aboutDetails"
+              class="btn-outline px-6 py-3 text-xs uppercase tracking-[0.18em] inline-flex items-center gap-3"
+            >
+              <span data-i18n="about.more">Узнать подробнее</span>
+              <span id="aboutTogglePlus" class="font-mono text-brass">+</span>
+            </button>
+
+            <!-- Expandable Space Specs Block -->
+            <div id="aboutDetails" class="details-panel mt-6">
+              <div class="details-inner">
+                <div class="border-t hairline pt-5 space-y-3 text-sm">
+                  <div class="flex justify-between gap-4 border-b hairline pb-2.5">
+                    <span class="text-muted" data-i18n="about.s1k">Посадка</span>
+                    <span class="text-main text-right" data-i18n="about.s1v">2 этажа, терраса, сад</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b hairline pb-2.5">
+                    <span class="text-muted" data-i18n="about.s2k">Кухня</span>
+                    <span class="text-main text-right" data-i18n="about.s2v">Восточная, мангал, авторская</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b hairline pb-2.5">
+                    <span class="text-muted" data-i18n="about.s3k">Парковка</span>
+                    <span class="text-main text-right" data-i18n="about.s3v">Собственная гостевая (уточняется)</span>
+                  </div>
+                  <div class="flex justify-between gap-4 pb-1">
+                    <span class="text-muted" data-i18n="about.s4k">Приватность</span>
+                    <span class="text-main text-right" data-i18n="about.s4v">2 изолированных VIP-кабинета</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Horizontal Editorial Photo Placeholder -->
+          <div class="lg:col-span-6 reveal">
+            <div class="photo-slot aspect-[4/3] w-full flex flex-col items-center justify-center p-6 text-center">
+              <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-brass mb-2" data-i18n="about.photoTag">[ ФОТО ЗАЛА / САДА ]</span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted" data-i18n="about.photoHint">Архитектурный кадр · 4:3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. BANQUETS (EDITORIAL TABLE LIST) ==================== -->
+    <section id="banquets" class="border-b hairline py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <!-- Header Row -->
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b hairline-strong">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-brass">03</span>
+            <h2 class="font-serif text-4xl sm:text-5xl font-normal text-main mt-1" data-i18n="banquets.title">Банкеты и VIP</h2>
+          </div>
+          <p class="text-sm text-muted max-w-sm" data-i18n="banquets.lead">
+            Индивидуальное меню и закрытая посадка для торжеств и деловых встреч. Вместимость уточняется по факту.
+          </p>
+        </div>
+
+        <!-- Column Labels (Desktop) -->
+        <div class="hidden md:grid grid-cols-12 gap-4 py-3 border-b hairline font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+          <div class="col-span-1">№</div>
+          <div class="col-span-4" data-i18n="banquets.colHall">Пространство</div>
+          <div class="col-span-3" data-i18n="banquets.colCap">Вместимость</div>
+          <div class="col-span-4" data-i18n="banquets.colFormat">Формат</div>
+        </div>
+
+        <!-- Editorial Table Rows -->
+        <div id="hallsList" class="reveal">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Bottom Action Strip -->
+        <div class="reveal pt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted" data-i18n="banquets.hint">
+            Выберите зал в списке или отправьте общую заявку
+          </span>
+          <button
+            type="button"
+            data-open="banquetModal"
+            class="btn-primary w-full sm:w-auto px-8 py-4 text-xs font-medium uppercase tracking-[0.18em]"
+            data-i18n="banquets.cta"
+          >Оставить заявку</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 5. STRICT EDITORIAL FOOTER ==================== -->
+  <footer id="contacts" class="py-14 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-12 border-b hairline">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass mb-2" data-i18n="footer.phoneLabel">Телефон</div>
+          <a href="tel:+998000000000" class="text-base text-main hover:text-brass transition-colors">+998 (00) 000-00-00</a>
+        </div>
+
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass mb-2" data-i18n="footer.hoursLabel">Режим работы</div>
+          <div class="text-base text-main" data-i18n="footer.hoursVal">Ежедневно, 12:00 — 00:00</div>
+        </div>
+
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass mb-2" data-i18n="footer.addressLabel">Адрес</div>
+          <div class="text-base text-main" data-i18n="footer.addressVal">Адрес будет добавлен</div>
+        </div>
+
+        <div class="flex flex-col items-start lg:items-end justify-between gap-3">
+          <a
+            href="https://t.me/divan_demo"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline px-5 py-2.5 text-xs uppercase tracking-[0.18em]"
+            data-i18n="footer.telegram"
+          >Telegram →</a>
+        </div>
+      </div>
+
+      <!-- Bottom Utility Line -->
+      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <div class="flex flex-wrap items-center gap-3">
+          <span>DIVAN</span>
+          <span>·</span>
+          <span class="text-brass">BETA / CONCEPT PREVIEW</span>
+        </div>
+
+        <button type="button" id="toTopBtn" class="hover:text-main transition-colors" data-i18n="footer.top">
+          Наверх ↑
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: MENU CATEGORY PREVIEW ==================== -->
+  <div id="menuModal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-base border hairline-strong rounded-[2px] w-full max-w-lg max-h-[86vh] overflow-y-auto p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4 pb-5 border-b hairline">
+        <div>
+          <div id="mmIndex" class="font-mono text-[11px] uppercase tracking-[0.2em] text-brass"></div>
+          <h3 id="mmTitle" class="font-serif text-3xl text-main mt-1"></h3>
+        </div>
+        <button type="button" data-close class="font-mono text-xs uppercase tracking-widest text-muted hover:text-main p-1">✕</button>
+      </div>
+
+      <div id="mmItems" class="divide-y divide-[var(--border)] my-5"></div>
+
+      <p class="font-mono text-[11px] text-muted leading-relaxed pt-4 border-t hairline" data-i18n="menu.modalDisclaimer">
+        Демо-пример позиций. Полный список блюд и актуальные цены заполняются после согласования.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TABLE RESERVATION ==================== -->
+  <div id="reserveModal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-base border hairline-strong rounded-[2px] w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4 pb-5 border-b hairline mb-6">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass">DIVAN · BETA</div>
+          <h3 class="font-serif text-3xl text-main mt-1" data-i18n="reserve.title">Бронирование стола</h3>
+        </div>
+        <button type="button" data-close class="font-mono text-xs text-muted hover:text-main p-1">✕</button>
+      </div>
+
+      <form id="reserveForm" class="space-y-4" novalidate>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.name">Имя</label>
+          <input id="rName" type="text" required class="field" data-i18n-ph="form.namePh" placeholder="Имя гостя" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.phone">Телефон</label>
+          <input id="rPhone" type="tel" required class="field" placeholder="+998 (__) ___-__-__" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.date">Дата</label>
+            <input id="rDate" type="date" required class="field" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.guests">Гостей</label>
+            <input id="rGuests" type="number" min="1" max="20" value="2" required class="field" />
+          </div>
+        </div>
+        <p id="rErr" class="hidden font-mono text-xs text-[#C22229]"></p>
+        <button type="submit" class="btn-primary w-full py-3.5 text-xs uppercase tracking-[0.18em]" data-i18n="form.submit">Отправить заявку</button>
+      </form>
+
+      <!-- Demo Confirmation + Telegram Message Preview -->
+      <div id="rDone" class="hidden space-y-4">
+        <div class="font-mono text-xs uppercase tracking-[0.16em] text-brass" data-i18n="form.demoOk">Демо-подтверждение · Сообщение для Telegram</div>
+        <pre id="rPreview" class="bg-surface border hairline p-4 font-mono text-xs text-main whitespace-pre-wrap leading-relaxed"></pre>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" id="rCopyBtn" class="btn-outline flex-1 py-3 text-xs uppercase tracking-[0.16em]" data-i18n="form.copy">Копировать текст</button>
+          <a id="rTgLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 py-3 text-xs uppercase tracking-[0.16em] text-center" data-i18n="form.openTg">Открыть Telegram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BANQUET REQUEST ==================== -->
+  <div id="banquetModal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-base border hairline-strong rounded-[2px] w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4 pb-5 border-b hairline mb-6">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass">DIVAN · BETA</div>
+          <h3 class="font-serif text-3xl text-main mt-1" data-i18n="banquetModal.title">Заявка на банкет</h3>
+        </div>
+        <button type="button" data-close class="font-mono text-xs text-muted hover:text-main p-1">✕</button>
+      </div>
+
+      <form id="banquetForm" class="space-y-4" novalidate>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.name">Имя</label>
+          <input id="bName" type="text" required class="field" data-i18n-ph="form.namePh" placeholder="Имя гостя" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.phone">Телефон</label>
+          <input id="bPhone" type="tel" required class="field" placeholder="+998 (__) ___-__-__" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="banquets.colHall">Пространство</label>
+          <select id="bHall" class="field"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.date">Дата</label>
+            <input id="bDate" type="date" required class="field" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5" data-i18n="form.guests">Гостей</label>
+            <input id="bGuests" type="number" min="6" max="150" value="30" required class="field" />
+          </div>
+        </div>
+        <p id="bErr" class="hidden font-mono text-xs text-[#C22229]"></p>
+        <button type="submit" class="btn-primary w-full py-3.5 text-xs uppercase tracking-[0.18em]" data-i18n="form.submit">Отправить заявку</button>
+      </form>
+
+      <!-- Demo Confirmation + Telegram Message Preview -->
+      <div id="bDone" class="hidden space-y-4">
+        <div class="font-mono text-xs uppercase tracking-[0.16em] text-brass" data-i18n="form.demoOk">Демо-подтверждение · Сообщение для Telegram</div>
+        <pre id="bPreview" class="bg-surface border hairline p-4 font-mono text-xs text-main whitespace-pre-wrap leading-relaxed"></pre>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" id="bCopyBtn" class="btn-outline flex-1 py-3 text-xs uppercase tracking-[0.16em]" data-i18n="form.copy">Копировать текст</button>
+          <a id="bTgLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 py-3 text-xs uppercase tracking-[0.16em] text-center" data-i18n="form.openTg">Открыть Telegram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLEAN COMPACT SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* Safe localStorage wrapper */
+      const store = {
+        get: (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } },
+        set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+      };
+
+      /* Bilingual Dictionary (RU / UZ Latin) */
+      const dict = {
+        ru: {
+          title: 'DIVAN — Concept Preview',
+          nav: { menu: 'Меню', about: 'О ресторане', banquets: 'Банкеты', contacts: 'Контакты' },
+          hero: {
+            kicker: '00 · Ресторан',
+            slogan: 'Восточная и авторская кухня.',
+            cta: 'Забронировать стол',
+            menuLink: 'Разделы меню',
+            hours: 'Ежедневно · 12:00 — 00:00',
+            city: 'Адрес уточняется',
+            photoTag: '[ ФОТО ИНТЕРЬЕРА ]',
+            photoHint: 'Главный кадр · Вертикаль 4:5'
+          },
+          menu: {
+            title: 'Меню',
+            note: '8 разделов · Нажмите для превью позиций',
+            modalDisclaimer: 'Демо-пример позиций. Полный список блюд и актуальные цены заполняются после согласования.'
+          },
+          about: {
+            title: 'О ресторане',
+            text: 'Двухэтажный ресторан с открытой летней террасой и тихим внутренним садом. Пространство рассчитано как на спокойные ужины, так и на частные приёмы.',
+            f1: 'Этажа', f2: 'Летняя терраса', f3: 'Внутренний сад',
+            more: 'Узнать подробнее', less: 'Скрыть параметры',
+            s1k: 'Посадка', s1v: '2 этажа, терраса, сад',
+            s2k: 'Кухня', s2v: 'Восточная, мангал, авторская',
+            s3k: 'Парковка', s3v: 'Собственная гостевая (уточняется)',
+            s4k: 'Приватность', s4v: '2 изолированных VIP-кабинета',
+            photoTag: '[ ФОТО ЗАЛА / САДА ]',
+            photoHint: 'Архитектурный кадр · 4:3'
+          },
+          banquets: {
+            title: 'Банкеты и VIP',
+            lead: 'Индивидуальное меню и закрытая посадка для торжеств и деловых встреч. Вместимость уточняется по факту.',
+            colHall: 'Пространство', colCap: 'Вместимость', colFormat: 'Формат',
+            hint: 'Выберите зал в списке или отправьте общую заявку',
+            cta: 'Оставить заявку'
+          },
+          footer: {
+            phoneLabel: 'Телефон', hoursLabel: 'Режим работы', hoursVal: 'Ежедневно, 12:00 — 00:00',
+            addressLabel: 'Адрес', addressVal: 'Адрес будет добавлен',
+            telegram: 'Telegram →', top: 'Наверх ↑'
+          },
+          reserve: { title: 'Бронирование стола' },
+          banquetModal: { title: 'Заявка на банкет' },
+          form: {
+            name: 'Имя', namePh: 'Имя гостя', phone: 'Телефон', date: 'Дата', guests: 'Гостей',
+            submit: 'Отправить заявку', err: 'Заполните имя, телефон и дату.',
+            demoOk: 'Демо-подтверждение · Сообщение для Telegram',
+            copy: 'Копировать текст', copied: 'Скопировано', openTg: 'Открыть Telegram'
+          }
+        },
+        uz: {
+          title: 'DIVAN — Konsept namoyishi',
+          nav: { menu: 'Menyu', about: 'Restoran haqida', banquets: 'Banketlar', contacts: 'Aloqa' },
+          hero: {
+            kicker: '00 · Restoran',
+            slogan: 'Sharq va mualliflik oshxonasi.',
+            cta: 'Stol band qilish',
+            menuLink: "Menyu bo'limlari",
+            hours: 'Har kuni · 12:00 — 00:00',
+            city: 'Manzil aniqlanmoqda',
+            photoTag: '[ INTERYER SURATI ]',
+            photoHint: 'Asosiy kadr · 4:5'
+          },
+          menu: {
+            title: 'Menyu',
+            note: "8 bo'lim · Namuna uchun bosing",
+            modalDisclaimer: "Namuna ro'yxat. To'liq menyu va aniq narxlar kelishuvdan so'ng kiritiladi."
+          },
+          about: {
+            title: 'Restoran haqida',
+            text: "Ikki qavatli restoran, ochiq yozgi teras va sokin ichki bog'. Makon kechki ovqatlar hamda yopiq uchrashuvlar uchun mo'ljallangan.",
+            f1: 'Qavat', f2: 'Yozgi teras', f3: "Ichki bog'",
+            more: "Batafsil ma'lumot", less: 'Yashirish',
+            s1k: 'Zonalar', s1v: "2 qavat, teras, bog'",
+            s2k: 'Oshxona', s2v: 'Sharqona, mangal, mualliflik',
+            s3k: 'Avtoturargoh', s3v: 'Mehmonlar uchun (aniqlanmoqda)',
+            s4k: 'Maxfiylik', s4v: '2 ta alohida VIP xona',
+            photoTag: "[ ZAL / BOG' SURATI ]",
+            photoHint: 'Meʼmoriy kadr · 4:3'
+          },
+          banquets: {
+            title: 'Banketlar va VIP',
+            lead: "Tantanalar va ishbilarmonlik uchrashuvlari uchun alohida menyu va yopiq zallar. Sig'im aniqlashtiriladi.",
+            colHall: 'Zal', colCap: "Sig'im", colFormat: 'Format',
+            hint: "Ro'yxatdan zalni tanlang yoki umumiy ariza qoldiring",
+            cta: 'Ariza qoldirish'
+          },
+          footer: {
+            phoneLabel: 'Telefon', hoursLabel: 'Ish vaqti', hoursVal: 'Har kuni, 12:00 — 00:00',
+            addressLabel: 'Manzil', addressVal: "Manzil keyinroq qo'shiladi",
+            telegram: 'Telegram →', top: 'Yuqoriga ↑'
+          },
+          reserve: { title: 'Stol band qilish' },
+          banquetModal: { title: 'Banket arizasi' },
+          form: {
+            name: 'Ism', namePh: 'Mehmon ismi', phone: 'Telefon', date: 'Sana', guests: 'Mehmonlar',
+            submit: 'Ariza yuborish', err: 'Ism, telefon va sanani kiriting.',
+            demoOk: 'Demo-tasdiq · Telegram xabari namunasi',
+            copy: 'Matnni nusxalash', copied: 'Nusxalandi', openTg: 'Telegramda ochish'
+          }
+        }
+      };
+
+      /* 8 Menu Categories with Minimal Demo Preview Rows */
+      const categories = [
+        {
+          num: '01',
+          ru: { title: 'Холодные закуски', sub: 'Мезе, тартары, сыры', tag: '[ ФОТО 01 · ЗАКУСКИ ]', items: [['Ассорти восточных мезе', '000 000'], ['Тартар из говядины', '000 000'], ['Сырное плато', '000 000']] },
+          uz: { title: 'Sovuq gazaklar', sub: 'Meze, tartar, pishloq', tag: '[ FOTO 01 · GAZAKLAR ]', items: [['Sharqona meze assorti', '000 000'], ["Mol go'shtidan tartar", '000 000'], ['Pishloq platosi', '000 000']] }
+        },
+        {
+          num: '02',
+          ru: { title: 'Салаты', sub: 'Сезонные и тёплые', tag: '[ ФОТО 02 · САЛАТЫ ]', items: [['Салат с томатами и бурратой', '000 000'], ['Тёплый салат с телятиной', '000 000'], ['Ачичук DIVAN', '000 000']] },
+          uz: { title: 'Salatlar', sub: 'Mavsumiy va iliq', tag: '[ FOTO 02 · SALATLAR ]', items: [['Burrata va pomidor salati', '000 000'], ["Buzoq go'shtli iliq salat", '000 000'], ['Achichuk DIVAN', '000 000']] }
+        },
+        {
+          num: '03',
+          ru: { title: 'Супы', sub: 'Шурпа и крем-супы', tag: '[ ФОТО 03 · СУПЫ ]', items: [['Шурпа из ягнёнка', '000 000'], ['Мастава классическая', '000 000'], ['Крем-суп из белых грибов', '000 000']] },
+          uz: { title: "Sho'rvalar", sub: "Sho'rva va krem-sho'rva", tag: "[ FOTO 03 · SHO'RVA ]", items: [["Qo'zi sho'rva", '000 000'], ['Klassik mastava', '000 000'], ["Qo'ziqorinli krem-sho'rva", '000 000']] }
+        },
+        {
+          num: '04',
+          ru: { title: 'Мангал', sub: 'Мясо и рыба на углях', tag: '[ ФОТО 04 · МАНГАЛ ]', items: [['Каре ягнёнка на углях', '000 000'], ['Стейк Рибай', '000 000'], ['Люля-кебаб фирменный', '000 000'], ['Дорадо на огне', '000 000']] },
+          uz: { title: 'Mangal', sub: "Ko'mirda go'sht va baliq", tag: '[ FOTO 04 · MANGAL ]', items: [["Qo'zi qovurg'asi", '000 000'], ['Ribay steyki', '000 000'], ['Maxsus lyulya-kabob', '000 000'], ['Grilda dorado', '000 000']] }
+        },
+        {
+          num: '05',
+          ru: { title: 'Горячие блюда', sub: 'Авторские и плов', tag: '[ ФОТО 05 · ГОРЯЧЕЕ ]', items: [['Праздничный плов DIVAN', '000 000'], ['Томлёная голень ягнёнка', '000 000'], ['Филе лосося с овощами', '000 000']] },
+          uz: { title: 'Issiq taomlar', sub: 'Mualliflik va palov', tag: '[ FOTO 05 · ISSIQ TAOM ]', items: [['DIVAN bayram palovi', '000 000'], ["Dimlangan qo'zi boldiri", '000 000'], ['Sabzavotli losos', '000 000']] }
+        },
+        {
+          num: '06',
+          ru: { title: 'Выпечка', sub: 'Тандыр и самса', tag: '[ ФОТО 06 · ВЫПЕЧКА ]', items: [['Лепёшка из тандыра', '000 000'], ['Слоёная самса с мясом', '000 000'], ['Хлебная корзина', '000 000']] },
+          uz: { title: 'Pishiriqlar', sub: 'Tandir va somsa', tag: '[ FOTO 06 · NON ]', items: [['Issiq tandir non', '000 000'], ['Qatlama somsa', '000 000'], ['Non savatchasi', '000 000']] }
+        },
+        {
+          num: '07',
+          ru: { title: 'Десерты', sub: 'Восточные и классика', tag: '[ ФОТО 07 · ДЕСЕРТЫ ]', items: [['Фисташковая пахлава', '000 000'], ['Шоколадный фондан', '000 000'], ['Чизкейк Сан-Себастьян', '000 000']] },
+          uz: { title: 'Desertlar', sub: 'Sharqona va klassika', tag: '[ FOTO 07 · DESERT ]', items: [['Pistali paxlava', '000 000'], ['Shokoladli fondan', '000 000'], ['San-Sebastyan chizkeyki', '000 000']] }
+        },
+        {
+          num: '08',
+          ru: { title: 'Напитки', sub: 'Чай, кофе, лимонады', tag: '[ ФОТО 08 · НАПИТКИ ]', items: [['Авторский чай с шафраном', '000 000'], ['Гранатовый лимонад', '000 000'], ['Кофе на песке', '000 000']] },
+          uz: { title: 'Ichimliklar', sub: 'Choy, qahva, limonad', tag: '[ FOTO 08 · ICHIMLIK ]', items: [["Za'faronli mualliflik choyi", '000 000'], ['Anorli limonad', '000 000'], ['Qumda pishgan qahva', '000 000']] }
+        }
+      ];
+
+      /* Banquet Halls List */
+      const halls = [
+        { id: 'main', num: '01', ru: { name: 'Основной зал', cap: 'до 120 гостей', format: 'Банкеты, свадьбы, корпоративы · 1 этаж' }, uz: { name: 'Asosiy zal', cap: '120 tagacha mehmon', format: "Banket, to'y, korporativ · 1-qavat" } },
+        { id: 'terrace', num: '02', ru: { name: 'Терраса', cap: 'до 60 гостей', format: 'Вечерние приёмы, фуршеты · 2 этаж' }, uz: { name: 'Teras', cap: '60 tagacha mehmon', format: 'Oqshom qabullari, furshet · 2-qavat' } },
+        { id: 'garden', num: '03', ru: { name: 'Сад', cap: 'до 40 гостей', format: 'Семейные торжества на свежем воздухе' }, uz: { name: "Bog'", cap: '40 tagacha mehmon', format: 'Ochiq havodagi oilaviy tadbirlar' } },
+        { id: 'vip', num: '04', ru: { name: 'VIP-кабинеты 1–2', cap: 'до 12 / 20 гостей', format: 'Закрытые переговоры, приватный ужин' }, uz: { name: 'VIP xonalar 1–2', cap: '12 / 20 tagacha mehmon', format: 'Yopiq uchrashuvlar, shaxsiy kechki ovqat' } }
+      ];
+
+      /* State */
+      let theme = store.get('divan_beta_theme', 'dark');
+      let lang = store.get('divan_beta_lang', 'ru');
+      let openCatIdx = null;
+
+      const t = (path) => path.split('.').reduce((o, k) => o && o[k], dict[lang]) || '';
+
+      /* Theme Switcher */
+      function setTheme(next) {
+        theme = next === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        store.set('divan_beta_theme', theme);
+        document.getElementById('themeToggle').textContent = theme === 'dark' ? 'LIGHT' : 'DARK';
+      }
+
+      /* Render Menu Grid */
+      function renderMenu() {
+        const grid = document.getElementById('menuGrid');
+        grid.innerHTML = categories.map((c, idx) => {
+          const loc = c[lang];
+          return `
+            <button type="button" data-cat="${idx}" class="group text-left flex flex-col focus:outline-none">
+              <div class="photo-slot aspect-[4/3] w-full flex items-center justify-center p-3 text-center mb-3.5">
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-brass transition-colors">${loc.tag}</span>
+              </div>
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-mono text-[11px] text-brass">${c.num}</span>
+                <span class="font-serif text-xl sm:text-2xl text-main group-hover:text-brass transition-colors leading-tight">${loc.title}</span>
+              </div>
+              <span class="text-xs text-muted mt-1 pl-6">${loc.sub}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => openCategory(+btn.dataset.cat));
+        });
+      }
+
+      /* Render Banquet Editorial Table */
+      function renderHalls() {
+        const list = document.getElementById('hallsList');
+        list.innerHTML = halls.map(h => {
+          const loc = h[lang];
+          return `
+            <div data-hall-pick="${h.id}" role="button" tabindex="0" class="hall-row grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 py-5 px-2 -mx-2 cursor-pointer items-baseline">
+              <div class="md:col-span-1 font-mono text-xs text-brass">${h.num}</div>
+              <div class="md:col-span-4 font-serif text-2xl sm:text-3xl text-main">${loc.name}</div>
+              <div class="md:col-span-3 font-mono text-xs uppercase tracking-[0.12em] text-main">${loc.cap}</div>
+              <div class="md:col-span-4 text-sm text-muted flex items-center justify-between gap-2">
+                <span>${loc.format}</span>
+                <span class="font-mono text-xs text-brass shrink-0">→</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-hall-pick]').forEach(row => {
+          const pick = () => {
+            openModal('banquetModal');
+            document.getElementById('bHall').value = row.dataset.hallPick;
+          };
+          row.addEventListener('click', pick);
+          row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+        });
+
+        // Update Banquet Select Options
+        const sel = document.getElementById('bHall');
+        const prev = sel.value;
+        sel.innerHTML = halls.map(h => `<option value="${h.id}">${h[lang].name} (${h[lang].cap})</option>`).join('');
+        if (prev) sel.value = prev;
+      }
+
+      /* Apply Language */
+      function setLang(next) {
+        lang = next === 'uz' ? 'uz' : 'ru';
+        document.documentElement.lang = lang;
+        document.title = dict[lang].title;
+        store.set('divan_beta_lang', lang);
+
+        document.querySelectorAll('[data-lang]').forEach(btn => {
+          const active = btn.dataset.lang === lang;
+          btn.style.color = active ? 'var(--gold)' : 'var(--text-muted)';
+          btn.style.fontWeight = active ? '600' : '400';
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const val = t(el.dataset.i18n);
+          if (val) el.textContent = val;
+        });
+
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+          const val = t(el.dataset.i18nPh);
+          if (val) el.placeholder = val;
+        });
+
+        // Sync About toggle button text
+        const aboutOpen = document.getElementById('aboutDetails').classList.contains('is-open');
+        document.querySelector('#aboutToggleBtn span[data-i18n]').textContent = aboutOpen ? t('about.less') : t('about.more');
+
+        renderMenu();
+        renderHalls();
+        if (openCatIdx !== null && document.getElementById('menuModal').classList.contains('is-open')) {
+          fillCategoryModal(openCatIdx);
+        }
+      }
+
+      /* Menu Preview Modal */
+      function fillCategoryModal(idx) {
+        openCatIdx = idx;
+        const c = categories[idx];
+        const loc = c[lang];
+        document.getElementById('mmIndex').textContent = `${c.num} · ${loc.sub}`;
+        document.getElementById('mmTitle').textContent = loc.title;
+        document.getElementById('mmItems').innerHTML = loc.items.map(([name, price]) => `
+          <div class="py-3.5 flex items-baseline justify-between gap-4">
+            <span class="text-sm sm:text-base text-main">${name}</span>
+            <span class="font-mono text-xs text-brass whitespace-nowrap">${price}</span>
+          </div>
+        `).join('');
+      }
+      function openCategory(idx) { fillCategoryModal(idx); openModal('menuModal'); }
+
+      /* Modals Controller */
+      function openModal(id) {
+        closeModals();
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'reserveModal') {
+          document.getElementById('reserveForm').classList.remove('hidden');
+          document.getElementById('rDone').classList.add('hidden');
+          document.getElementById('rErr').classList.add('hidden');
+        }
+        if (id === 'banquetModal') {
+          document.getElementById('banquetForm').classList.remove('hidden');
+          document.getElementById('bDone').classList.add('hidden');
+          document.getElementById('bErr').classList.add('hidden');
+        }
+        el.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModals() {
+        document.querySelectorAll('.modal-overlay.is-open').forEach(m => m.classList.remove('is-open'));
+        document.body.style.overflow = '';
+      }
+
+      /* Safe Copy Helper (execCommand for iframe reliability) */
+      function copyText(text, btn) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        const orig = t('form.copy');
+        btn.textContent = t('form.copied');
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+
+      /* Reservation Form Submit */
+      document.getElementById('reserveForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('rName').value.trim();
+        const phone = document.getElementById('rPhone').value.trim();
+        const date = document.getElementById('rDate').value;
+        const guests = document.getElementById('rGuests').value;
+        const err = document.getElementById('rErr');
+
+        if (!name || !phone || !date) {
+          err.textContent = t('form.err');
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+
+        const msg = lang === 'ru'
+          ? `DIVAN · Бронь стола\nИмя: ${name}\nТелефон: ${phone}\nДата: ${date}\nГостей: ${guests}`
+          : `DIVAN · Stol band qilish\nIsm: ${name}\nTelefon: ${phone}\nSana: ${date}\nMehmonlar: ${guests}`;
+
+        document.getElementById('rPreview').textContent = msg;
+        document.getElementById('rTgLink').href = `https://t.me/divan_demo?text=${encodeURIComponent(msg)}`;
+        document.getElementById('rCopyBtn').onclick = () => copyText(msg, document.getElementById('rCopyBtn'));
+        document.getElementById('reserveForm').classList.add('hidden');
+        document.getElementById('rDone').classList.remove('hidden');
+      });
+
+      /* Banquet Form Submit */
+      document.getElementById('banquetForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('bName').value.trim();
+        const phone = document.getElementById('bPhone').value.trim();
+        const hallId = document.getElementById('bHall').value;
+        const date = document.getElementById('bDate').value;
+        const guests = document.getElementById('bGuests').value;
+        const err = document.getElementById('bErr');
+
+        if (!name || !phone || !date) {
+          err.textContent = t('form.err');
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+
+        const hallName = (halls.find(h => h.id === hallId) || halls[0])[lang].name;
+        const msg = lang === 'ru'
+          ? `DIVAN · Заявка на банкет\nИмя: ${name}\nТелефон: ${phone}\nЗал: ${hallName}\nДата: ${date}\nГостей: ${guests}`
+          : `DIVAN · Banket arizasi\nIsm: ${name}\nTelefon: ${phone}\nZal: ${hallName}\nSana: ${date}\nMehmonlar: ${guests}`;
+
+        document.getElementById('bPreview').textContent = msg;
+        document.getElementById('bTgLink').href = `https://t.me/divan_demo?text=${encodeURIComponent(msg)}`;
+        document.getElementById('bCopyBtn').onclick = () => copyText(msg, document.getElementById('bCopyBtn'));
+        document.getElementById('banquetForm').classList.add('hidden');
+        document.getElementById('bDone').classList.remove('hidden');
+      });
+
+      /* About Details Accordion */
+      document.getElementById('aboutToggleBtn').addEventListener('click', () => {
+        const panel = document.getElementById('aboutDetails');
+        const isOpen = panel.classList.toggle('is-open');
+        document.getElementById('aboutToggleBtn').setAttribute('aria-expanded', String(isOpen));
+        document.getElementById('aboutTogglePlus').textContent = isOpen ? '−' : '+';
+        document.querySelector('#aboutToggleBtn span[data-i18n]').textContent = isOpen ? t('about.less') : t('about.more');
+      });
+
+      /* Mobile Drawer */
+      const mobMenu = document.getElementById('mobileMenu');
+      const setMob = (open) => {
+        mobMenu.classList.toggle('hidden', !open);
+        document.getElementById('burgerOpen').classList.toggle('hidden', open);
+        document.getElementById('burgerClose').classList.toggle('hidden', !open);
+        document.getElementById('burgerBtn').setAttribute('aria-expanded', String(open));
+      };
+      document.getElementById('burgerBtn').addEventListener('click', () => setMob(mobMenu.classList.contains('hidden')));
+      document.querySelectorAll('.mob-link').forEach(el => el.addEventListener('click', () => setMob(false)));
+
+      /* Global Listeners */
+      document.getElementById('themeToggle').addEventListener('click', () => setTheme(theme === 'dark' ? 'light' : 'dark'));
+      document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+      document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open)));
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+      document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) closeModals(); }));
+      document.getElementById('toTopBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModals(); setMob(false); } });
+
+      /* Default Dates */
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('rDate').value = today;
+      document.getElementById('rDate').min = today;
+      document.getElementById('bDate').value = today;
+      document.getElementById('bDate').min = today;
+
+      /* Subtle Scroll Reveal */
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach(el => io.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add('is-visible'));
+      }
+
+      /* Init */
+      setTheme(theme);
+      setLang(lang);
+    })();
+  </script>
+</body>
+</html>
